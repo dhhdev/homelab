@@ -2,22 +2,6 @@
 
 Custom OpenWrt ImageBuilder configuration and provisioning script for a 3-node **D-Link EAGLE PRO AI M32 A1** (`mediatek/mt7622`) Dumb AP mesh setup backed by **OPNsense**.
 
-## Architecture Overview
-
-```text
-[ISP Fiber ONT] ──(PPPoE VLAN 101)──► [TP-Link TL-SG108E Switch] ──Trunk──► [OPNsense VM (Proxmox)]
-                                                                      ├── VLAN 10: Infra (10.0.0.0/24)
-                                                                      ├── VLAN 20: Trusted (10.0.20.0/24)
-                                                                      ├── VLAN 30: Guest (10.0.30.0/24)
-                                                                      └── VLAN 40: IoT (10.0.40.0/24)
-                                                                                    │
-                                                     (5 GHz 802.11s SAE Mesh) ◄─────┴─────► [D-Link M32 Nodes]
-```
-
-- **Hardware:** 3x D-Link EAGLE PRO AI M32 A1 (`wifi-main`, `wifi-first-floor`, `wifi-boiler-room`) as Dumb Access Points with `802.11s` SAE mesh backhaul on 5 GHz (`Channel 36`, `HE40`).
-- **Services:** OPNsense manages routing, DHCP/DNS, and firewall rules; `usteer` handles `802.11v/k` Wi-Fi roaming.
-- **VLAN Segmentation (`br-lan`):** VLAN 10 (Management/Infra), VLAN 20 (Trusted Wi-Fi), VLAN 30 (Guest Wi-Fi, isolated), VLAN 40 (IoT Wi-Fi, 2.4 GHz isolated).
-
 ---
 
 ## 1. Building Custom Firmware Locally
@@ -25,6 +9,7 @@ Custom OpenWrt ImageBuilder configuration and provisioning script for a 3-node *
 Uses the official `openwrt/imagebuilder` Docker container (`--platform linux/amd64`) to compile images locally with injected environment variables.
 
 ### Build Steps
+
 1. Copy and configure the environment file:
    ```bash
    cp openwrt-d-link-m32-firmware/.env.example openwrt-d-link-m32-firmware/.env
@@ -39,6 +24,7 @@ Uses the official `openwrt/imagebuilder` Docker container (`--platform linux/amd
    - **TFTP** (`*-squashfs-tftp.bin`) for low-level U-Boot TFTP recovery when the HTTP recovery UI is unreachable.
 
 ### Package Manifest Summary
+
 - **Included Packages:** Standard device profile packages plus `wpad-mesh-mbedtls` (WPA2/WPA3 and `802.11s`), `luci`/`luci-ssl`, `luci-app-attendedsysupgrade`, and `usteer`.
 - **Stripped Packages:** `-dnsmasq`, `-firewall4 -nftables`, `-odhcp6c -odhcpd-ipv6only`, and `-ppp` (offloaded to OPNsense).
 
@@ -47,12 +33,14 @@ Uses the official `openwrt/imagebuilder` Docker container (`--platform linux/amd
 ## 2. Flashing Nodes
 
 ### Option A: Standard OpenWrt Sysupgrade
+
 1. In LuCI (`https://<node-ip>`), go to **System -> Backup / Flash Firmware**.
 2. Select the `*-squashfs-sysupgrade.bin` image.
-3. **Uncheck** *Keep settings and retain the current configuration*.
+3. **Uncheck** _Keep settings and retain the current configuration_.
 4. Click **Continue** and wait ~2–3 minutes for reboot and first-boot script execution.
 
 ### Option B: D-Link Emergency Recovery Mode
+
 1. Unplug the M32 power cable and connect an Ethernet cable to **LAN 1** or **LAN 2**.
 2. Set your computer's static IPv4 to `192.168.0.2` (Netmask: `255.255.255.0`).
 3. Press and hold the **Reset** pinhole button, plug in the power cable, and hold for 10–15 seconds until the front LED flashes amber/orange.

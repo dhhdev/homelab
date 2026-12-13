@@ -1,9 +1,12 @@
 > [!NOTE]
 > I am looking for work and/or internship. More about my background and CV can be found at **[dalles.dk](https://dalles.dk)** and on **[LinkedIn](https://www.linkedin.com/in/daniel-h-hemmingsen/)**.
 
-# Zero-Touch Modular Homelab
+# My Homelab
 
 Declarative, Infrastructure-as-Code (IaC) driven deployment pipeline for a fully automated, headless homelab. Designed for reproducible disaster recovery and relocation without GUI interaction.
+
+> [!WARNING]
+> Under heavy refactoring as of now. Big changes will come.
 
 ## Network Topology & Router-on-a-Stick Model
 
@@ -37,12 +40,15 @@ Declarative, Infrastructure-as-Code (IaC) driven deployment pipeline for a fully
 ## VLAN Segmentation Matrix
 
 - **VLAN 101 (`ISP wan`):** Isolated carrier PPPoE trunk between ONT and OPNsense.
-- **VLAN 10 (`infra`):** Hypervisor management, switch management, and core container services (`10.0.10.0/24`).
+- **VLAN 10 (`infra`):** Hypervisor management, switch management, and core container services.
 - **VLAN 20 (`trusted`):** Primary personal devices and trusted LAN.
 - **VLAN 30 (`guest`):** Isolated guest wireless access.
 - **VLAN 40 (`iot`):** Restricted smart-home devices (WAN blocked).
 
 ## Deployment Sequence
+
+> [!NOTE]
+> Until OPNsense is running, the easiest thing to do is simply to acccess the network through port 8 on the switch with a laptop.
 
 1. **Switch First:** Apply OpenTofu configurations in `tp-link-tl-sg108e/` to establish trunking and PVIDs.
 2. **Hypervisor Second:** Build and boot the unattended Proxmox ISO on the M700 Tiny while it is connected to port 2. OPNsense and Caddy provisions automatically on first boot.
@@ -70,6 +76,6 @@ Declarative, Infrastructure-as-Code (IaC) driven deployment pipeline for a fully
 
 ## Design Principles
 
-- **Zero-Touch Bare-Metal Recovery:** Every layer—from Proxmox's automated installer ISO and OPNsense's XML seeding to OpenWrt's `uci-defaults`—is codified so failed hardware can be rebuilt cleanly without manual GUI clicking.
+- **Bare-Metal Recovery:** The entire setup is automated as much as possible to avoid having to babysit the recovery.
 - **Defense in Depth:** Management interfaces are isolated internally with zero WAN exposure, SSH is disabled by default across nodes and hypervisor, and unused services are stripped at build time.
-- **Resource Efficiency:** Built on compact, low-power hardware using 802.1Q trunking to eliminate unnecessary hardware purchases.
+- **Resource Efficiency:** Built on compact, low-power hardware using 802.1Q trunking to eliminate unnecessary hardware purchases. (Aka. the hardware I had right now - wihtout having to shell out for new.)
